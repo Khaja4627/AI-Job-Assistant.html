@@ -45,6 +45,14 @@ async function deleteResume(path){if(!confirm('Delete this resume from your acco
 $('refreshBtn').addEventListener('click',loadResumes);
 async function loadProfile(){if(!currentUser)return;const {data,error}=await client.from('profiles').select('preferred_language').eq('id',currentUser.id).maybeSingle();if(!error&&data?.preferred_language)$('language').value=data.preferred_language;}
 $('saveLanguage').addEventListener('click',async()=>{if(!currentUser)return;try{const {error}=await client.from('profiles').upsert({id:currentUser.id,email:currentUser.email,preferred_language:$('language').value,updated_at:new Date().toISOString()});if(error)throw error;setStatus('settingsStatus','Language preference saved.');}catch(err){setStatus('settingsStatus','Could not save preference: '+errorText(err)+'. The profiles table and its RLS policy must be created first.',true);}});
-client.auth.onAuthStateChange((_event,session)=>{if(session?.user)showSignedIn(session.user);else showSignedOut();});
+client.auth.onAuthStateChange((event, session) => {
+  setTimeout(async () => {
+    if (session?.user) {
+      await showSignedIn(session.user);
+    } else {
+      showSignedOut();
+    }
+  }, 0);
+});
 (async()=>{const {data:{session}}=await client.auth.getSession();if(session?.user)await showSignedIn(session.user);else showSignedOut();})();
 </script></body></html>
